@@ -119,9 +119,7 @@ def _import_sklearn_metrics():
             roc_auc_score,
         )
     except Exception as exc:  # pragma: no cover - depends on runtime environment
-        raise ConfigurationError(
-            "scikit-learn and numpy are required to score models"
-        ) from exc
+        raise ConfigurationError("scikit-learn and numpy are required to score models") from exc
     return {
         "np": np,
         "accuracy_score": accuracy_score,
@@ -141,6 +139,41 @@ def infer_objective(task: TaskType, objective: str | None) -> str:
     return "reg:squarederror"
 
 
+def sanitize_params(
+    params: dict[str, Any],
+    *,
+    device: str,
+    use_gpu: bool,
+) -> dict[str, Any]:
+    """Remove combinations that are known to be incompatible with the tree method."""
+
+    sanitized = dict(params)
+
+    if not use_gpu:
+        sanitized["device"] = "cpu"
+    else:
+        sanitized["device"] = device
+
+    tree_method = str(sanitized.get("tree_method", "hist"))
+    grow_policy = str(sanitized.get("grow_policy", "depthwise"))
+
+    if tree_method != "hist":
+        sanitized.pop("sampling_method", None)
+        sanitized.pop("max_bin", None)
+        sanitized.pop("max_cached_hist_node", None)
+        sanitized.pop("colsample_bynode", None)
+        sanitized["grow_policy"] = "depthwise"
+        sanitized.pop("max_leaves", None)
+
+    if grow_policy != "lossguide":
+        sanitized.pop("max_leaves", None)
+
+    if sanitized.get("device") == "cpu":
+        sanitized.pop("sampling_method", None)
+
+    return sanitized
+
+
 def build_estimator(
     *,
     task: TaskType,
@@ -157,7 +190,7 @@ def build_estimator(
     """Build a fitted-capable XGBoost sklearn estimator."""
 
     xgb = _import_xgb()
-    base_params = dict(params)
+    base_params = sanitize_params(params, device=device, use_gpu=use_gpu)
     runtime_device = device
     if use_gpu:
         runtime_device = f"cuda:{gpu_id}" if gpu_id is not None else "cuda"
@@ -234,9 +267,10 @@ def evaluate_candidate(
     feature_mask = genome.get("feature_mask") or []
     params = {key: value for key, value in genome.items() if key != "feature_mask"}
     try:
+        sanitized_params = sanitize_params(params, device=device, use_gpu=use_gpu)
         xgb_model = build_estimator(
             task=task,
-            params=params,
+            params=sanitized_params,
             objective=objective,
             n_jobs=n_jobs,
             device=device,

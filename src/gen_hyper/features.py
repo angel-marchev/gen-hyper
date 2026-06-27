@@ -37,10 +37,7 @@ def crossover_feature_mask(
     rng,
     dominance: float = 0.5,
 ) -> list[bool]:
-    mask = [
-        left[idx] if rng.random() < dominance else right[idx]
-        for idx in range(len(left))
-    ]
+    mask = [left[idx] if rng.random() < dominance else right[idx] for idx in range(len(left))]
     if not any(mask):
         mask[rng.randrange(len(mask))] = True
     return mask
@@ -62,7 +59,7 @@ def mutate_feature_mask(
     return mutated
 
 
-def apply_feature_mask(X: Any, mask: list[bool], feature_names: list[str] | None = None) -> Any:
+def apply_feature_mask(x: Any, mask: list[bool], feature_names: list[str] | None = None) -> Any:
     """Return X restricted to the selected features."""
 
     active = [index for index, enabled in enumerate(mask) if enabled]
@@ -74,13 +71,13 @@ def apply_feature_mask(X: Any, mask: list[bool], feature_names: list[str] | None
     except Exception as exc:  # pragma: no cover - numpy is a runtime dependency
         raise ConfigurationError("numpy is required") from exc
 
-    if hasattr(X, "iloc"):
-        return X.iloc[:, active]
-    if hasattr(X, "loc") and feature_names is not None:
+    if hasattr(x, "iloc"):
+        return x.iloc[:, active]
+    if hasattr(x, "loc") and feature_names is not None:
         selected = [feature_names[index] for index in active]
-        return X.loc[:, selected]
+        return x.loc[:, selected]
 
-    array = np.asarray(X)
+    array = np.asarray(x)
     if array.ndim != 2:
         raise ConfigurationError("expected a 2D feature matrix")
     return array[:, active]
@@ -92,5 +89,4 @@ def selected_feature_names(
 ) -> list[str]:
     if feature_names is None:
         return [str(index) for index, enabled in enumerate(mask) if enabled]
-    return [name for name, enabled in zip(feature_names, mask) if enabled]
-
+    return [name for name, enabled in zip(feature_names, mask, strict=True) if enabled]

@@ -74,4 +74,3 @@ def test_evaluate_candidate_trains_on_train_and_scores_on_test(classification_sp
     assert 0.0 <= result.score <= 1.0
     assert result.fitness == result.score
     assert result.error is None
-

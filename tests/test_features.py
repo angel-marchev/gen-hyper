@@ -4,7 +4,9 @@ import random
 
 import numpy as np
 import pandas as pd
+import pytest
 
+from gen_hyper.exceptions import ConfigurationError
 from gen_hyper.features import (
     apply_feature_mask,
     crossover_feature_mask,
@@ -36,8 +38,24 @@ def test_feature_mask_helpers_work_with_arrays_and_frames():
     assert subset.shape == (3, 3)
 
     frame = pd.DataFrame(array, columns=["a", "b", "c", "d", "e"])
-    frame_subset = apply_feature_mask(frame, [False, True, False, True, False], ["a", "b", "c", "d", "e"])
+    frame_subset = apply_feature_mask(
+        frame,
+        [False, True, False, True, False],
+        ["a", "b", "c", "d", "e"],
+    )
     assert list(frame_subset.columns) == ["b", "d"]
 
     assert selected_feature_names([True, False, True], ["x", "y", "z"]) == ["x", "z"]
 
+
+def test_feature_mask_error_paths():
+    with pytest.raises(ConfigurationError):
+        ensure_feature_mask([])
+
+    with pytest.raises(ConfigurationError):
+        apply_feature_mask(np.array([1, 2, 3]), [True, False, True])
+
+    with pytest.raises(ConfigurationError):
+        apply_feature_mask(np.array([[1, 2], [3, 4]]), [False, False])
+
+    assert selected_feature_names([True, False], None) == ["0"]

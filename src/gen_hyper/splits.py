@@ -18,4 +18,3 @@ def normalize_split(
     if len(X_test) != len(y_test):
         raise ValueError("X_test and y_test must have the same length")
     return X_train, y_train, X_test, y_test
-

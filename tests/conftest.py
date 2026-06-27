@@ -43,4 +43,3 @@ def regression_split():
 @pytest.fixture(scope="session")
 def feature_names():
     return [f"f{i}" for i in range(8)]
-

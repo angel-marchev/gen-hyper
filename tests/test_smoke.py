@@ -21,4 +21,3 @@ def test_smoke_classification_fit(classification_split):
     )
     optimizer.fit(X_train, y_train, X_test, y_test)
     assert optimizer.best_score_ is not None
-

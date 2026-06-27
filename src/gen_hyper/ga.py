@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import math
 import random
+from collections.abc import Callable
 from dataclasses import dataclass
 from statistics import mean
-from typing import Any, Callable
+from typing import Any
 
 from .features import crossover_feature_mask, mutate_feature_mask, sample_feature_mask
 from .types import EvaluatedIndividual, EvaluationResult, GeneSpec, OptimizationHistoryEntry

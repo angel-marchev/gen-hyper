@@ -75,4 +75,3 @@ def test_functional_wrapper_returns_report(classification_split):
     assert report.best_params
     assert report.history
     assert report.stop_reason in {"max_generations", "max_evals", "patience"}
-

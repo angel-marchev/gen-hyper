@@ -12,10 +12,18 @@ def test_ga_runs_with_deterministic_evaluator():
     ]
 
     def evaluator(genome):
-        score = genome["a"] + genome["b"] + (1.0 if genome["c"] == "x" else 0.0) + sum(
-            genome["feature_mask"]
+        score = (
+            genome["a"]
+            + genome["b"]
+            + (1.0 if genome["c"] == "x" else 0.0)
+            + sum(genome["feature_mask"])
         )
-        return EvaluationResult(score=score, fitness=score, params=dict(genome), feature_mask=list(genome["feature_mask"]))
+        return EvaluationResult(
+            score=score,
+            fitness=score,
+            params=dict(genome),
+            feature_mask=list(genome["feature_mask"]),
+        )
 
     ga = GeneticAlgorithm(
         gene_specs=specs,
@@ -46,4 +54,3 @@ def test_repair_genome_repairs_mask_length():
     assert genome["a"] == 1
     assert len(genome["feature_mask"]) == 3
     assert any(genome["feature_mask"])
-

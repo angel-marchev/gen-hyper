@@ -123,7 +123,7 @@ class GeneticXGBOptimizer:
     def get_params(self, deep: bool = True) -> dict[str, Any]:
         return dict(self._init_params)
 
-    def set_params(self, **params: Any) -> "GeneticXGBOptimizer":
+    def set_params(self, **params: Any) -> GeneticXGBOptimizer:
         for key, value in params.items():
             if not hasattr(self, key):
                 raise ValueError(f"unknown parameter: {key}")
@@ -166,7 +166,7 @@ class GeneticXGBOptimizer:
         X_test: Any,
         y_test: Any,
         feature_names: list[str] | None = None,
-    ) -> "GeneticXGBOptimizer":
+    ) -> GeneticXGBOptimizer:
         self._validate()
         X_train, y_train, X_test, y_test = normalize_split(X_train, y_train, X_test, y_test)
 

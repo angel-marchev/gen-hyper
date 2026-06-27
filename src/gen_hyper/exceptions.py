@@ -15,4 +15,3 @@ class ConfigurationError(GenHyperError):
 
 class EvaluationError(GenHyperError):
     """Raised when a candidate cannot be trained or scored."""
-
